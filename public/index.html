@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uptime Monitor — Never miss an outage again</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --primary: #2563eb; --primary-dark: #1d4ed8; --dark: #0f172a; --gray: #f8fafc; --muted: #64748b; }
+html { scroll-behavior: smooth; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; color: var(--dark); line-height: 1.6; }
+a { color: var(--primary); text-decoration: none; }
+.container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 28px; border-radius: 10px; font-weight: 700; font-size: 1rem; cursor: pointer; border: none; }
+.btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(37,99,235,0.25); }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-outline { background: #fff; border: 2px solid #e2e8f0; color: var(--dark); }
+.btn-outline:hover { border-color: var(--primary); }
+.section { padding: 90px 0; }
+.bg-dark { background: var(--dark); color: #fff; }
+.bg-light { background: var(--gray); }
+h1 { font-size: 3rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+h2 { font-size: 2.25rem; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; margin-bottom: 16px; }
+h3 { font-size: 1.5rem; font-weight: 700; margin-bottom: 12px; }
+p.lead { font-size: 1.25rem; color: var(--muted); max-width: 650px; }
+.nav { display: flex; justify-content: space-between; align-items: center; padding: 24px 0; }
+.nav-links { display: flex; gap: 24px; align-items: center; }
+.nav-links a { color: var(--muted); font-weight: 600; font-size: 0.95rem; }
+.nav-links a:hover { color: var(--primary); }
+.logo { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.5px; }
+.logo span { color: var(--primary); }
+/* Hero */
+.hero { padding: 100px 0 120px; text-align: center; }
+.hero h1 { margin-bottom: 24px; }
+.hero .lead { margin: 0 auto 32px; font-size: 1.35rem; }
+.hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.hero-stats { margin-top: 56px; display: flex; justify-content: center; gap: 56px; flex-wrap: wrap; opacity: 0.9; }
+.stat { text-align: left; }
+.stat .num { font-size: 2rem; font-weight: 900; color: #fff; }
+.stat .lbl { font-size: 0.9rem; color: var(--muted); margin-top: 4px; }
+/* Features */
+.section-header { text-align: center; max-width: 700px; margin: 0 auto 56px; }
+.section-header p { color: var(--muted); font-size: 1.1rem; }
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+.feature-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 32px 24px; transition: transform 0.2s, box-shadow 0.2s; }
+.feature-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.06); }
+.feature-icon { width: 48px; height: 48px; border-radius: 12px; background: #eff6ff; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 20px; }
+.feature-card h3 { margin-bottom: 10px; }
+.feature-card p { color: var(--muted); font-size: 0.95rem; }
+/* Pricing */
+.pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.plan-card { border: 2px solid #e2e8f0; border-radius: 16px; padding: 36px 24px; background: #fff; display: flex; flex-direction: column; position: relative; }
+.plan-card.popular { border-color: var(--primary); background: #f8fafc; }
+.popular-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #fff; font-size: 0.75rem; font-weight: 800; padding: 4px 14px; border-radius: 20px; }
+.plan-name { font-weight: 800; font-size: 1.25rem; margin-bottom: 8px; }
+.plan-price { font-size: 2.5rem; font-weight: 900; margin-bottom: 4px; }
+.plan-price span { font-size: 1rem; font-weight: 500; color: var(--muted); }
+.plan-desc { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
+.features { list-style: none; margin: 0 0 24px; flex: 1; }
+.features li { padding: 8px 0; color: var(--muted); font-size: 0.95rem; border-bottom: 1px solid #f1f5f9; }
+.features li::before { content: "✓ "; color: #10b981; font-weight: 900; margin-right: 8px; }
+/* CTA */
+.cta { text-align: center; }
+.cta h2 { color: #fff; }
+.cta p { color: #cbd5e1; max-width: 600px; margin: 0 auto 32px; font-size: 1.1rem; }
+/* FAQ */
+.faq-grid { max-width: 700px; margin: 0 auto; }
+.faq-item { border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+.faq-q { padding: 20px 24px; background: #fff; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.faq-a { padding: 0 24px 20px; background: var(--gray); color: var(--muted); font-size: 0.95rem; display: none; }
+.faq-item.open .faq-a { display: block; }
+/* Footer */
+footer { border-top: 1px solid #e2e8f0; padding: 40px 0; color: var(--muted); font-size: 0.9rem; }
+.footer-grid { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+/* Responsive */
+@media (max-width: 768px) { h1 { font-size: 2.25rem; } h2 { font-size: 1.75rem; } .hero-actions { flex-direction: column; align-items: center; } .nav-links { gap: 16px; } }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="container">
+    <div class="logo">Uptime<span>Monitor</span></div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="/app" class="btn btn-primary" style="padding:10px 22px; font-size:0.95rem;">Log in</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container">
+    <h1>Know the second your site goes down.</h1>
+    <p class="lead">Monitor your websites and APIs with email and SMS alerts. Free tier to start, paid plans for teams that can't afford downtime.</p>
+    <div class="hero-actions">
+      <a href="/app" class="btn btn-primary">Start monitoring free</a>
+      <a href="#pricing" class="btn btn-outline">View pricing</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="num">50K+</div><div class="lbl">checks per minute</div></div>
+      <div class="stat"><div class="num">99.9%</div><div class="lbl">uptime SLA</div></div>
+      <div class="stat"><div class="num">24/7</div><div class="lbl">monitoring engine</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="section bg-light">
+  <div class="container">
+    <div class="section-header">
+      <h2>Everything you need to stay online</h2>
+      <p>Continuous monitoring, instant alerts, and public status pages so your users always know the status.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🌐</div>
+        <h3>HTTP/HTTPS monitoring</h3>
+        <p>We poll your URLs from multiple intervals and alert you instantly on downtime or slow responses.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📧</div>
+        <h3>Email alerts</h3>
+        <p>Get notified by email the moment a monitor goes down, with error details and response time.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>SMS alerts (Pro+)</h3>
+        <p>Critical alerts via SMS so you're never caught off guard, even away from your inbox.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Uptime reports</h3>
+        <p>Track uptime percentage, response time history, and downtime events per monitor.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📄</div>
+        <h3>Public status pages</h3>
+        <p>Share a live status page with your customers so they can check service health themselves.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💳</div>
+        <h3>Stripe billing</h3>
+        <p>Secure subscriptions managed by Stripe. Upgrade, downgrade, or cancel anytime from your dashboard.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Simple, transparent pricing</h2>
+      <p>Start free. Upgrade when you need more monitors, faster checks, or SMS alerts.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="plan-card">
+        <div class="plan-name">Free</div>
+        <div class="plan-price">$0<span>/mo</span></div>
+        <div class="plan-desc">For personal projects</div>
+        <ul class="features">
+          <li>Up to 3 monitors</li>
+          <li>5-minute check interval</li>
+          <li>Email alerts</li>
+          <li>Public status pages</li>
+        </ul>
+        <a href="/app" class="btn btn-primary" style="width:100%; justify-content:center;">Get started free</a>
+      </div>
+      <div class="plan-card popular">
+        <div class="popular-badge">Most popular</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">$29<span>/mo</span></div>
+        <div class="plan-desc">For growing teams</div>
+        <ul class="features">
+          <li>Up to 50 monitors</li>
+          <li>1-minute check interval</li>
+          <li>Email + SMS alerts</li>
+          <li>SSL monitoring</li>
+        </ul>
+        <a href="/app" class="btn btn-primary" style="width:100%; justify-content:center;">Upgrade to Pro</a>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Business</div>
+        <div class="plan-price">$99<span>/mo</span></div>
+        <div class="plan-desc">Mission-critical uptime</div>
+        <ul class="features">
+          <li>Up to 200 monitors</li>
+          <li>30-second check interval</li>
+          <li>Email + SMS alerts</li>
+          <li>API access &amp; priority support</li>
+        </ul>
+        <a href="/app" class="btn btn-primary" style="width:100%; justify-content:center;">Upgrade to Business</a>
+      </div>
+    </div>
+    <p style="text-align:center; margin-top:32px; color:var(--muted); font-size:0.9rem;">Need unlimited monitors or 15-second checks? <a href="/app">Contact us about Enterprise.</a></p>
+  </div>
+</section>
+
+<section id="faq" class="section bg-light">
+  <div class="container">
+    <div class="section-header">
+      <h2>Frequently asked questions</h2>
+      <p>Everything you need to know about monitoring and billing.</p>
+    </div>
+    <div class="faq-grid">
+      <div class="faq-item">
+        <div class="faq-q">How does the free tier work?<span>▾</span></div>
+        <div class="faq-a">You get 3 monitors checked every 5 minutes with email alerts. No credit card required to start.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can I upgrade or cancel anytime?<span>▾</span></div>
+        <div class="faq-a">Yes. Subscriptions are managed through Stripe. You can upgrade, downgrade, or cancel from your dashboard at any time.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Do SMS alerts cost extra?<span>▾</span></div>
+        <div class="faq-a">SMS alerts are included on Pro, Business, and Enterprise plans at no additional charge beyond your subscription.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What counts as a monitor?<span>▾</span></div>
+        <div class="faq-a">A monitor is a single URL (HTTP or HTTPS) that we check on your plan's interval. Each check records uptime, response time, and status code.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Is there a public status page?<span>▾</span></div>
+        <div class="faq-a">Yes. Every monitor gets a shareable public status page you can embed or link to for your users.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section cta bg-dark">
+  <div class="container">
+    <h2>Ready to stop guessing about downtime?</h2>
+    <p>Join thousands of teams monitoring their sites with Uptime Monitor.</p>
+    <a href="/app" class="btn btn-primary" style="font-size:1.1rem; padding:16px 32px;">Start monitoring free</a>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="logo">Uptime<span>Monitor</span></div>
+      <div>
+        <a href="/app" style="color:var(--muted); margin-right:16px;">Log in</a>
+        <a href="#pricing" style="color:var(--muted); margin-right:16px;">Pricing</a>
+        <a href="#faq" style="color:var(--muted);">FAQ</a>
+      </div>
+      <div>Uptime Monitor. Powered by Stripe.</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('.faq-q').forEach(q => {
+  q.addEventListener('click', () => {
+    const item = q.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  });
+});
+</script>
+</body>
+</html>

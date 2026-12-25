@@ -1,0 +1,15 @@
+@echo off
+set STRIPE_SECRET_KEY=sk_test_placeholder
+set STRIPE_WEBHOOK_SECRET=whsec_placeholder
+set STRIPE_PRICE_STARTER=price_placeholder_starter
+set STRIPE_PRICE_PRO=price_placeholder_pro
+set STRIPE_PRICE_BUSINESS=price_placeholder_business
+set STRIPE_PRICE_ENTERPRISE=price_placeholder_enterprise
+set SENDGRID_API_KEY=
+set SENDGRID_FROM=alerts@yourdomain.com
+set TWILIO_ACCOUNT_SID=
+set TWILIO_AUTH_TOKEN=
+set TWILIO_FROM=
+set SESSION_SECRET=dev-secret-change-me
+set APP_URL=http://localhost:3000
+node server.js

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uptime Monitor — Keep your sites online</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.5; }
+a { color: #2563eb; text-decoration: none; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid #e2e8f0; margin-bottom: 24px; }
+.logo { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; }
+.logo span { color: #2563eb; }
+.nav a { margin-left: 20px; font-weight: 600; color: #475569; font-size: 0.95rem; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 0.95rem; cursor: pointer; border: none; }
+.btn-primary { background: #2563eb; color: #fff; }
+.btn-secondary { background: #fff; border: 1px solid #cbd5e1; color: #334155; }
+.btn-outline { background: transparent; border: 1px solid #cbd5e1; color: #334155; }
+.btn-danger { background: #ef4444; color: #fff; }
+.btn-sm { padding: 6px 12px; font-size: 0.85rem; }
+.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 24px; margin-bottom: 20px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.monitor-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; display: flex; justify-content: space-between; align-items: center; }
+.actions { display: flex; gap: 8px; align-items: center; }
+.status { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; text-align: right; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+.dot.up { background: #10b981; box-shadow: 0 0 0 2px rgba(16,185,129,0.2); }
+.dot.down { background: #ef4444; box-shadow: 0 0 0 2px rgba(239,68,68,0.2); }
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.9rem; color: #334155; }
+.form-group input, .form-group select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
+.alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 0.95rem; }
+.alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+.alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+.hidden { display: none !important; }
+.uptime { font-size: 0.85rem; color: #64748b; }
+.pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.plan-card { border: 2px solid #e2e8f0; border-radius: 12px; padding: 28px; position: relative; background: #fff; display: flex; flex-direction: column; }
+.plan-card.popular { border-color: #2563eb; background: #f8fafc; }
+.popular-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #2563eb; color: #fff; font-size: 0.75rem; font-weight: 800; padding: 2px 10px; border-radius: 20px; }
+.plan-name { font-weight: 800; font-size: 1.25rem; margin-bottom: 6px; }
+.plan-price { font-size: 2.25rem; font-weight: 900; color: #0f172a; margin-bottom: 4px; }
+.plan-price span { font-size: 1rem; font-weight: 500; color: #64748b; }
+.plan-interval { color: #64748b; font-size: 0.9rem; }
+.plan-desc { color: #64748b; font-size: 0.95rem; margin: 10px 0 18px 0; }
+.features { list-style: none; margin: 0 0 22px 0; flex: 1; }
+.features li { padding: 6px 0; color: #475569; font-size: 0.95rem; border-bottom: 1px solid #f1f5f9; }
+.features li::before { content: "✓ "; color: #10b981; font-weight: 900; margin-right: 6px; }
+.empty { color: #64748b; text-align: center; padding: 40px; }
+.limit-badge { background: #f1f5f9; color: #475569; font-size: 0.8rem; padding: 4px 10px; border-radius: 12px; font-weight: 700; }
+.auth-card { max-width: 420px; margin: 60px auto; }
+.auth-card h2 { margin-bottom: 18px; font-size: 1.5rem; }
+.auth-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+.auth-tab { padding: 8px 16px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+.auth-tab.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 0.9rem; }
+.tier-cap { color: #ef4444; font-size: 0.75rem; font-weight: 700; margin-left: 6px; }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <div class="logo">Uptime<span>Monitor</span></div>
+  <nav class="nav">
+    <a href="#" class="active" id="nav-dashboard">Dashboard</a>
+    <a href="#" id="nav-pricing">Pricing</a>
+    <a href="#" id="nav-login">Sign in</a>
+  </nav>
+</header>
+
+<!-- Auth -->
+<section id="auth-section" class="auth-card card">
+  <h2 id="auth-title">Welcome back</h2>
+  <div class="auth-tabs">
+    <button class="auth-tab active" onclick="showTab('login')">Sign in</button>
+    <button class="auth-tab" onclick="showTab('register')">Create account</button>
+  </div>
+  <div id="tab-login" class="tab-content active">
+    <div id="auth-msg" class="alert hidden"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="le" placeholder="you@example.com"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="lp" placeholder="••••••••"></div>
+    <button class="btn btn-primary" onclick="login()" style="width:100%;">Sign in</button>
+  </div>
+  <div id="tab-register" class="tab-content">
+    <div id="auth-msg-reg" class="alert hidden"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="re" placeholder="you@example.com"></div>
+    <div class="form-group"><label>Phone (for SMS alerts)</label><input type="tel" id="rphone" placeholder="+15551234567"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="rp" placeholder="••••••••"></div>
+    <button class="btn btn-primary" onclick="register()" style="width:100%;">Create account</button>
+  </div>
+  <p style="margin-top:14px; color:#64748b; font-size:0.9rem; text-align:center;">Already have an account? <a href="#" onclick="showTab('login')">Sign in</a></p>
+</section>
+
+<!-- Dashboard -->
+<section id="dashboard-section" class="hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+    <h2>Your monitors</h2>
+    <span id="limit-badge" class="limit-badge"></span>
+  </div>
+  <div id="dashboard-msg" class="alert hidden"></div>
+  <div class="grid" id="monitors-grid">
+    <div class="empty">No monitors yet. Add your first URL below.</div>
+  </div>
+  <div class="card" style="max-width:600px;">
+    <h3 style="margin-bottom:12px;">Add a monitor</h3>
+    <div id="add-msg" class="alert hidden"></div>
+    <div class="form-group"><label>Website URL</label><input type="url" id="new-url" placeholder="https://example.com"></div>
+    <div class="form-group"><label>Name (optional)</label><input type="text" id="new-name" placeholder="My site"></div>
+    <button class="btn btn-primary" onclick="addMonitor()">Add monitor</button>
+  </div>
+
+  <div class="card" style="max-width:600px;">
+    <h3 style="margin-bottom:12px;">Profile &amp; alerts</h3>
+    <div id="profile-msg" class="alert hidden"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="pemail" readonly style="background:#f8fafc;"></div>
+    <div class="form-group"><label>Phone for SMS alerts</label><input type="tel" id="pphone" placeholder="+15551234567"></div>
+    <div class="form-group"><label>Plan</label><input type="text" id="ptier" readonly style="background:#f8fafc;"></div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-outline btn-sm" onclick="openPortal()">Manage subscription</button>
+      <button class="btn btn-secondary btn-sm" onclick="updateProfile()">Save phone</button>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing-section" class="hidden">
+  <h2>Simple, fair pricing</h2>
+  <p style="color:#64748b; margin-bottom:24px;">Upgrade to monitor more sites, check more often, and get alerts.</p>
+  <div class="pricing-grid" id="pricing-grid">
+    <!-- tiers injected by JS -->
+  </div>
+</section>
+
+<footer class="footer">Uptime Monitor &middot; <a href="/status/:id" target="_blank">Public status pages</a> &middot; Powered by Stripe</footer>
+</div>
+
+<script>
+const API = '/api';
+let authed = false;
+let tiers = {};
+
+function el(id){ return document.getElementById(id); }
+
+function showTab(t){
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.auth-tab').forEach(b=>b.classList.remove('active'));
+  el('tab-'+t).classList.add('active');
+}
+
+function setMsg(id, text, type){
+  const m = el(id); m.textContent = text; m.className = 'alert ' + (type==='error'?'alert-error':'alert-success'); m.classList.remove('hidden');
+}
+function hideMsg(id){ el(id).classList.add('hidden'); }
+
+async function loadTiers(){
+  const res = await fetch(API+'/tiers');
+  const data = await res.json();
+  tiers = data.tiers || {};
+  renderPricing();
+}
+
+function renderPricing(){
+  const grid = el('pricing-grid');
+  grid.innerHTML = '';
+  const order = ['free','starter','pro','business','enterprise'];
+  order.forEach(key => {
+    const t = tiers[key];
+    if (!t) return;
+    const isPopular = key === 'pro';
+    const paid = t.price > 0;
+    const card = document.createElement('div');
+    card.className = 'plan-card' + (isPopular ? ' popular' : '');
+    if (isPopular) card.innerHTML += '<div class="popular-badge">Most popular</div>';
+    card.innerHTML = `
+      <div class="plan-name">${t.name}</div>
+      <div class="plan-price">${paid ? '$'+t.priceDisplay : '$0'}<span>/mo</span></div>
+      <div class="plan-desc">${t.features[0] || ''}</div>
+      <ul class="features">${t.features.map(f=>'<li>'+escapeHtml(f)+'</li>').join('')}</ul>
+      ${paid
+        ? `<button class="btn btn-primary" style="width:100%;" onclick="startCheckout('${key}')">Upgrade to ${t.name}</button>`
+        : `<button class="btn btn-secondary" style="width:100%;" onclick="location='#'">Get started</button>`
+      }
+    `;
+    grid.appendChild(card);
+  });
+}
+
+async function login(){
+  hideMsg('auth-msg');
+  const res = await fetch(API+'/auth/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email: el('le').value, password: el('lp').value})});
+  const data = await res.json();
+  if (!res.ok) return setMsg('auth-msg', data.error||'Login failed','error');
+  authed = true; el('auth-section').classList.add('hidden'); el('dashboard-section').classList.remove('hidden'); loadMe(); loadMonitors();
+}
+async function register(){
+  hideMsg('auth-msg-reg');
+  const res = await fetch(API+'/auth/register', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email: el('re').value, password: el('rp').value, phone: el('rphone').value})});
+  const data = await res.json();
+  if (!res.ok) return setMsg('auth-msg-reg', data.error||'Registration failed','error');
+  authed = true; el('auth-section').classList.add('hidden'); el('dashboard-section').classList.remove('hidden'); loadMe(); loadMonitors();
+}
+async function loadMe(){
+  const res = await fetch(API+'/auth/me'); const data = await res.json();
+  if (data.user) {
+    authed = true; el('nav-login').textContent = 'Sign out ('+data.user.email+')'; el('nav-login').onclick = logout; el('limit-badge').textContent = (data.user.tier||'free').toUpperCase()+' PLAN';
+    el('pemail').value = data.user.email||'';
+    el('pphone').value = data.user.phone||'';
+    el('ptier').value = (data.user.tier||'free').toUpperCase();
+  } else {
+    authed = false; el('auth-section').classList.remove('hidden'); el('dashboard-section').classList.add('hidden');
+  }
+}
+async function logout(){
+  await fetch(API+'/auth/logout', {method:'POST'});
+  authed = false; el('auth-section').classList.remove('hidden'); el('dashboard-section').classList.add('hidden'); el('pricing-section').classList.add('hidden'); el('nav-login').textContent = 'Sign in'; el('nav-login').onclick = null;
+}
+async function updateProfile(){
+  hideMsg('profile-msg');
+  const res = await fetch(API+'/auth/profile', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({phone: el('pphone').value})});
+  const data = await res.json();
+  if (!res.ok) return setMsg('profile-msg', data.error||'Failed to update','error');
+  setMsg('profile-msg', 'Phone saved. SMS alerts active on Pro+ plans.','success');
+}
+async function openPortal(){
+  const res = await fetch(API+'/stripe/portal', {method:'POST', headers:{'Content-Type':'application/json'}});
+  const data = await res.json();
+  if (!res.ok) { alert(data.error||'Portal failed'); return; }
+  window.location.href = data.url;
+}
+async function loadMonitors(){
+  if (!authed) return;
+  const res = await fetch(API+'/monitors'); const data = await res.json();
+  const grid = el('monitors-grid'); grid.innerHTML = '';
+  if (!data.monitors || data.monitors.length === 0) { grid.innerHTML = '<div class="empty">No monitors yet. Add your first URL below.</div>'; return; }
+  data.monitors.forEach(m => {
+    const up = m.lastCheck && m.lastCheck.up;
+    const card = document.createElement('div');
+    card.className = 'monitor-card';
+    card.innerHTML = `
+      <div>
+        <div style="font-weight:700;">${escapeHtml(m.name)}</div>
+        <div style="font-size:0.85rem; color:#64748b; word-break:break-all;">${escapeHtml(m.url)}</div>
+        <div class="uptime">Uptime: ${m.uptime.toFixed(1)}% &middot; ${m.totalChecks} checks &middot; ${m.downCount} down</div>
+      </div>
+      <div class="actions">
+        <div class="status"><span class="dot ${up?'up':'down'}"></span><div>${up?'UP':'DOWN'}</div></div>
+        <button class="btn btn-danger btn-sm" onclick="deleteMonitor('${m.id}')">Delete</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+  const limit = data.limit === Infinity ? '∞' : data.limit;
+  el('limit-badge').textContent = (data.monitors.length)+' / '+limit+' monitors';
+}
+async function addMonitor(){
+  hideMsg('add-msg');
+  const res = await fetch(API+'/monitors', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({url: el('new-url').value, name: el('new-name').value})});
+  const data = await res.json();
+  if (!res.ok) return setMsg('add-msg', data.error||'Failed to add monitor','error');
+  el('new-url').value=''; el('new-name').value=''; loadMonitors();
+}
+async function deleteMonitor(id){
+  if(!confirm('Delete this monitor?')) return;
+  await fetch(API+'/monitors/'+id, {method:'DELETE'});
+  loadMonitors();
+}
+async function startCheckout(tier){
+  const res = await fetch(API+'/stripe/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({tier})});
+  const data = await res.json();
+  if (!res.ok) { alert(data.error||'Checkout failed'); return; }
+  window.location.href = data.url;
+}
+
+function escapeHtml(t){ return t.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c])); }
+
+// Router
+el('nav-dashboard').onclick = (e)=>{ e.preventDefault(); el('dashboard-section').classList.remove('hidden'); el('pricing-section').classList.add('hidden'); if(!authed){ el('auth-section').classList.remove('hidden'); } else { el('auth-section').classList.add('hidden'); loadMonitors(); } };
+el('nav-pricing').onclick = (e)=>{ e.preventDefault(); el('dashboard-section').classList.add('hidden'); el('pricing-section').classList.remove('hidden'); el('auth-section').classList.add('hidden'); };
+el('nav-login').onclick = (e)=>{ e.preventDefault(); el('dashboard-section').classList.add('hidden'); el('pricing-section').classList.add('hidden'); el('auth-section').classList.remove('hidden'); };
+
+loadTiers();
+loadMe();
+</script>
+</body>
+</html>

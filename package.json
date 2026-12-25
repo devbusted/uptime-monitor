@@ -1,0 +1,17 @@
+{
+  "name": "uptime-monitor-saas",
+  "version": "1.0.0",
+  "description": "Uptime/API monitoring SaaS with Stripe subscriptions",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "stripe": "^14.10.0",
+    "uuid": "^9.0.1"
+  }
+}
